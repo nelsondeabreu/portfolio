@@ -1,3 +1,4 @@
+import Contact from "@/components/sections/contact";
 import Hero from "@/components/sections/hero";
 import Portfolio from "@/components/sections/portfolio";
 import Process from "@/components/sections/process";
@@ -11,6 +12,7 @@ export default function Home() {
       <Portfolio />
       <Services />
       <Process />
+      <Contact />
     </main>
   )
 }
