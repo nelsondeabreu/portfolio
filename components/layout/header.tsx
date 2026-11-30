@@ -2,7 +2,7 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useState } from "react"
+import { useSyncExternalStore } from "react"
 import { useTheme } from "next-themes"
 import { Moon, Sun } from "lucide-react"
 
@@ -10,16 +10,20 @@ const navigation = [
   { label: "Serviços", href: "#services" },
   { label: "Trabalhos", href: "#projects" },
   { label: "Processo", href: "#process" },
-  { label: "Sobre Mim", href: "#about" },
+  { label: "Sobre", href: "#about" },
+  { label: "Contacto", href: "#contact" },
 ]
+
+const emptySubscribe = () => () => {}
 
 export default function Header() {
   const { theme, setTheme } = useTheme()
-  const [mounted, setMounted] = useState(false)
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  )
 
   const toggleTheme = () => {
     setTheme(theme === "dark" ? "light" : "dark")
@@ -37,7 +41,6 @@ export default function Header() {
         shadow-sm backdrop-blur-xl
         dark:border-white/10 dark:bg-neutral-950/70
       ">
-        {/* Logo */}
         <Link
           href="#home"
           aria-label="Página inicial"
@@ -51,7 +54,6 @@ export default function Header() {
           N
         </Link>
 
-        {/* Navegação */}
         <div className="flex items-center gap-3 sm:gap-8">
           {navigation.map((item) => (
             <Link
@@ -69,7 +71,6 @@ export default function Header() {
           ))}
         </div>
 
-        {/* Alternar tema */}
         <button
           type="button"
           onClick={toggleTheme}
@@ -80,12 +81,13 @@ export default function Header() {
                 : "Ativar tema escuro"
               : "Alternar tema"
           }
+          disabled={!mounted}
           className="
             flex size-8 shrink-0 items-center justify-center
-            rounded-full
-            text-neutral-700
+            rounded-full text-neutral-700
             transition-all duration-300
             hover:bg-black/5 hover:text-violet-600
+            disabled:opacity-50
             dark:text-neutral-200
             dark:hover:bg-white/10 dark:hover:text-violet-400
           "
@@ -100,3 +102,4 @@ export default function Header() {
     </header>
   )
 }
+

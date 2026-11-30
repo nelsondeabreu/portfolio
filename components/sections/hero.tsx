@@ -9,9 +9,7 @@ import { gsap } from "gsap"
 import { useGSAP } from "@gsap/react"
 
 import { ArrowUpRight } from "lucide-react"
-import {
-  SiGithub,
-} from "@icons-pack/react-simple-icons"
+import { SiGithub } from "@icons-pack/react-simple-icons"
 import { FaLinkedin } from "react-icons/fa"
 
 import Header from "@/components/layout/header"
@@ -26,53 +24,59 @@ export default function Hero() {
       })
 
       tl.from(".hero-header", {
-        y: -25,
+        y: -20,
         opacity: 0,
-        duration: 0.8,
+        duration: 0.7,
       })
-        .from(".hero-greeting", {
-          y: 20,
-          opacity: 0,
-          duration: 0.7,
-        }, "-=0.4")
-        .from(".hero-name", {
-          y: 35,
-          opacity: 0,
-          duration: 0.9,
-        }, "-=0.35")
-        .from(".hero-glow", {
-          scale: 0.7,
-          opacity: 0,
-          duration: 1.2,
-        }, "-=0.5")
-        .from(".hero-portrait", {
-          scale: 0.7,
-          opacity: 0,
-          duration: 1.2,
-          ease: "power3.out",
-        }, "-=0.8")
-        .from(".hero-info, .hero-socials", {
-          y: 25,
-          opacity: 0,
-          duration: 0.8,
-          stagger: 0.15,
-        }, "-=0.6")
+        .from(
+          ".hero-greeting",
+          {
+            y: 15,
+            opacity: 0,
+            duration: 0.6,
+          },
+          "-=0.35"
+        )
+        .from(
+          ".hero-name",
+          {
+            y: 25,
+            opacity: 0,
+            duration: 0.8,
+          },
+          "-=0.3"
+        )
+        .from(
+          ".hero-visual",
+          {
+            scale: 0.9,
+            opacity: 0,
+            duration: 1.1,
+            transformOrigin: "50% 100%",
+          },
+          "-=0.4"
+        )
+        .from(
+          ".hero-info, .hero-socials",
+          {
+            y: 20,
+            opacity: 0,
+            duration: 0.7,
+            stagger: 0.12,
+          },
+          "-=0.55"
+        )
     },
     { scope: containerRef }
   )
 
   const getGreeting = () => {
-  const hour = new Date().getHours()
+    const hour = new Date().getHours()
 
-  if (hour >= 5 && hour < 12) {
-    return "Bom dia!"
-  }
+    if (hour >= 5 && hour < 12) return "Bom dia!"
+    if (hour >= 12 && hour < 18) return "Boa tarde!"
 
-  if (hour >= 12 && hour < 18) {
-    return "Boa tarde!"
-  }
-
-  return "Boa noite!"
+    return "Boa noite!"
   }
 
   return (
@@ -80,35 +84,46 @@ export default function Hero() {
       ref={containerRef}
       id="home"
       className="
-        relative flex min-h-[100svh] flex-col overflow-hidden
+        relative flex min-h-0 w-full flex-col
+        overflow-hidden
         bg-[#e8e8e8] text-neutral-950
+        pt-[88px]
         transition-colors duration-300
         dark:bg-[#171717] dark:text-neutral-100
+
+        lg:h-[100svh]
+        lg:min-h-[620px]
       "
     >
       <Header />
 
       {/* INTRODUÇÃO */}
-      <div className="
-        relative z-10 mx-auto mt-10 w-full
-        px-5 text-center sm:mt-12 lg:mt-10
-      ">
-        <p className="
-          hero-greeting
-          text-base font-medium
-          sm:text-lg lg:text-xl
-        ">
+      <div
+        className="
+          relative z-20 mx-auto w-full shrink-0
+          px-5 text-center
+        "
+      >
+        <p
+          className="
+            hero-greeting
+            text-base font-medium
+            sm:text-lg lg:text-xl
+          "
+        >
           Olá, {getGreeting()} O prazer é todo meu.
         </p>
 
-        <h1 className="
-          hero-name mt-4
-          font-berlin
-          text-[clamp(3rem,6.5vw,5.5rem)]
-          font-black uppercase
-          leading-[0.95]
-          tracking-[0.18em]
-        ">
+        <h1
+          className="
+            hero-name mt-3
+            font-berlin
+            text-[clamp(3rem,6.5vw,5.5rem)]
+            font-black uppercase
+            leading-[0.95]
+            tracking-[0.18em]
+          "
+        >
           Nelson
           <br />
           de Abreu
@@ -116,73 +131,98 @@ export default function Hero() {
       </div>
 
       {/* ÁREA PRINCIPAL */}
-      <div className="
-        relative mx-auto mt-8 grid w-full max-w-[1440px]
-        flex-1 grid-cols-1 items-end gap-0
-        px-6 pb-8
-        sm:px-10
-        lg:mt-0 lg:grid-cols-[minmax(0,1fr)_minmax(300px,440px)_minmax(0,1fr)]
-        lg:gap-5 lg:px-10 lg:pb-8
-        xl:px-16
-      ">
+      <div
+        className="
+          relative mx-auto mt-6 grid w-full max-w-[1440px]
+          grid-cols-1 items-end gap-0
+          px-6 pb-8
+          sm:px-10
 
-        {/* FOTOGRAFIA E BRILHO CENTRAL */}
-        <div className="
-          relative order-1 mx-auto flex w-full
-          max-w-[440px] items-end justify-center
-          lg:col-start-2 lg:row-start-1
-          lg:max-w-none
-        ">
-          {/* Fundo roxo */}
-          <div className="
-            hero-glow pointer-events-none absolute
-            left-1/2 bottom-0 z-0
-            h-[115%] w-[145%]
-            -translate-x-1/2
-            lg:bottom-auto lg:top-1/2
-            lg:h-[125%] lg:w-[155%]
-            lg:-translate-y-1/2
-          ">
-            <Image
-              src="/images/ellipse.png"
-              alt=""
-              fill
-              priority
-              sizes="(max-width: 768px) 130vw, 700px"
-              className="object-contain object-bottom lg:object-center"
-            />
-          </div>
+          lg:mt-0 lg:min-h-0 lg:flex-1
+          lg:grid-cols-[minmax(0,1fr)_minmax(340px,460px)_minmax(0,1fr)]
+          lg:gap-6 lg:px-10 lg:pb-0
 
-          {/* Retrato */}
-          <div className="
-            hero-portrait relative z-10
-            h-[clamp(300px,48vh,460px)]
-            w-full
-            lg:h-[clamp(390px,61vh,560px)]
-          ">
-            <Image
-              src="/images/profile.png"
-              alt="Nelson de Abreu"
-              fill
-              priority
-              sizes="(max-width: 768px) 90vw, (max-width: 1200px) 40vw, 440px"
-              className="object-contain object-bottom"
-            />
+          xl:px-16
+        "
+      >
+        {/* FOTOGRAFIA E FUNDO ROXO */}
+        <div
+          className="
+            relative order-1 mx-auto flex w-full
+            max-w-[440px] items-end justify-center
+
+            lg:col-start-2 lg:row-start-1
+            lg:h-full lg:max-w-none
+          "
+        >
+          {/* COMPOSIÇÃO CENTRAL */}
+          <div
+            className="
+              hero-visual relative isolate mx-auto
+              h-[clamp(300px,48svh,420px)]
+              w-full max-w-[420px]
+
+              lg:absolute lg:bottom-0
+              lg:left-1/2 lg:-translate-x-1/2
+              lg:h-[min(59svh,480px)]
+              lg:w-full lg:max-w-[460px]
+            "
+          >
+            {/* FUNDO ROXO */}
+            <div
+              className="
+                pointer-events-none absolute
+                -inset-x-[24%] bottom-0 z-0
+                h-[120%]
+              "
+            >
+              <Image
+                src="/images/ellipse.png"
+                alt=""
+                fill
+                priority
+                sizes="(max-width: 768px) 130vw, 700px"
+                className="
+                  object-contain
+                  object-bottom
+                "
+              />
+            </div>
+
+            {/* RETRATO */}
+            <div className="absolute inset-0 z-10">
+              <Image
+                src="/images/profile.png"
+                alt="Nelson de Abreu"
+                fill
+                priority
+                sizes="(max-width: 768px) 90vw, 460px"
+                className="
+                  object-contain
+                  object-bottom
+                "
+              />
+            </div>
           </div>
         </div>
 
         {/* APRESENTAÇÃO PROFISSIONAL */}
-        <div className="
-          hero-info relative z-20 order-2
-          mx-auto mt-8 w-full max-w-[440px]
-          lg:col-start-1 lg:row-start-1
-          lg:mx-0 lg:mb-8 lg:mt-0
-          lg:max-w-[390px]
-        ">
-          <h2 className="
-            text-[clamp(1.35rem,2vw,1.75rem)]
-            font-bold tracking-tight
-          ">
+        <div
+          className="
+            hero-info relative z-20 order-2
+            mx-auto mt-8 w-full max-w-[440px]
+
+            lg:col-start-1 lg:row-start-1
+            lg:mx-0 lg:mb-0 lg:mt-0
+            lg:max-w-[370px]
+          "
+        >
+          <h2
+            className="
+              text-[clamp(1.35rem,2vw,1.75rem)]
+              font-bold tracking-tight
+            "
+          >
             Web Developer FullStack
           </h2>
 
@@ -190,31 +230,37 @@ export default function Hero() {
             &
           </p>
 
-          <p className="
-            mt-1 text-sm italic
-            text-neutral-600
-            dark:text-neutral-400
-            sm:text-base
-          ">
+          <p
+            className="
+              mt-1 text-sm italic
+              text-neutral-600
+              dark:text-neutral-400
+              sm:text-base
+            "
+          >
             UI/UX Designer
           </p>
 
-          <p className="
-            mt-3 max-w-[380px]
-            text-sm leading-relaxed
-            text-neutral-600
-            dark:text-neutral-400
-            sm:text-base
-          ">
+          <p
+            className="
+              mt-3 max-w-[380px]
+              text-sm leading-relaxed
+              text-neutral-600
+              dark:text-neutral-400
+              sm:text-base
+            "
+          >
             Transformo ideias em experiências digitais,
             combinando tecnologia, criatividade e funcionalidade.
           </p>
 
           {/* BOTÕES */}
-          <div className="
-            mt-6 flex flex-wrap items-center gap-3
-            sm:gap-4
-          ">
+          <div
+            className="
+              mt-6 flex flex-wrap items-center gap-3
+              sm:gap-4
+            "
+          >
             <Link
               href="#contact"
               className="
@@ -231,12 +277,14 @@ export default function Hero() {
             >
               Contactar
 
-              <span className="
-                relative flex size-9 items-center justify-center
-                overflow-hidden rounded-full
-                bg-white text-black
-                dark:bg-black dark:text-white
-              ">
+              <span
+                className="
+                  relative flex size-9 items-center justify-center
+                  overflow-hidden rounded-full
+                  bg-white text-black
+                  dark:bg-black dark:text-white
+                "
+              >
                 <ArrowUpRight
                   size={20}
                   className="
@@ -246,17 +294,17 @@ export default function Hero() {
                     group-hover:translate-x-10
                   "
                 />
-                
-                  <ArrowUpRight
-                    size={20}
-                    className="
-                      absolute
-                      -translate-x-5 translate-y-5
-                      transition-transform duration-500
-                      group-hover:translate-x-0
-                      group-hover:translate-y-0
-                      "
-                  />
+
+                <ArrowUpRight
+                  size={20}
+                  className="
+                    absolute
+                    -translate-x-5 translate-y-5
+                    transition-transform duration-500
+                    group-hover:translate-x-0
+                    group-hover:translate-y-0
+                  "
+                />
               </span>
             </Link>
 
@@ -278,16 +326,19 @@ export default function Hero() {
         </div>
 
         {/* REDES SOCIAIS */}
-        <div className="
-          hero-socials relative z-20 order-3
-          mx-auto mt-8 flex w-full max-w-[440px]
-          flex-wrap justify-start gap-3
-          lg:col-start-3 lg:row-start-1
-          lg:mb-8 lg:mt-0 lg:max-w-none
-          lg:justify-end
-        ">
+        <div
+          className="
+            hero-socials relative z-20 order-3
+            mx-auto mt-8 flex w-full max-w-[440px]
+            flex-wrap justify-start gap-3
+
+            lg:col-start-3 lg:row-start-1
+            lg:mb-0 lg:mt-0 lg:max-w-none
+            lg:justify-end
+          "
+        >
           <Link
-            href="https://github.com/SEU_USERNAME"
+            href="https://github.com/nelsondeabreu"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Visitar GitHub"
@@ -307,7 +358,7 @@ export default function Hero() {
           </Link>
 
           <Link
-            href="https://linkedin.com/in/SEU_USERNAME"
+            href="https://www.linkedin.com/in/nelson-abreu-418380288/"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Visitar LinkedIn"
