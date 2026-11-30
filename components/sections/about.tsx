@@ -24,20 +24,29 @@ export default function About() {
 
     if (!section) return
 
-    const elements = section.querySelectorAll(".about-reveal")
+    const elements = section.querySelectorAll(
+      ".about-reveal, .about-photo-desktop, .about-photo-mobile"
+    )
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches
 
     if (prefersReducedMotion) {
-      gsap.set(elements, { autoAlpha: 1, y: 0 })
+      gsap.set(elements, {
+        autoAlpha: 1,
+        x: 0,
+        y: 0,
+        scale: 1,
+        rotationY: 0,
+      })
       return
     }
 
     const context = gsap.context(() => {
+      // Fotografia desktop
       gsap.fromTo(
-        ".about-photo",
+        ".about-photo-desktop",
         {
           autoAlpha: 0,
           x: -35,
@@ -57,6 +66,32 @@ export default function About() {
         }
       )
 
+      // Fotografia mobile: efeito de virar para a frente
+      gsap.fromTo(
+        ".about-photo-mobile",
+        {
+          autoAlpha: 0,
+          y: 35,
+          scale: 0.92,
+          rotationY: -22,
+        },
+        {
+          autoAlpha: 1,
+          y: 0,
+          scale: 1,
+          rotationY: 0,
+          duration: 1.2,
+          ease: "power3.out",
+          transformPerspective: 1000,
+          scrollTrigger: {
+            trigger: section,
+            start: "top 75%",
+            once: true,
+          },
+        }
+      )
+
+      // Conteúdo textual
       gsap.fromTo(
         ".about-reveal",
         {
@@ -143,54 +178,110 @@ export default function About() {
           lg:grid-cols-2 lg:gap-16
         ">
 
-          {/* FOTOGRAFIA — ESQUERDA */}
-          <div className="about-photo relative mx-auto w-full max-w-[460px]">
+          {/* FOTOGRAFIA */}
+          <div className="relative mx-auto w-full max-w-[460px]">
 
+            {/* EFEITO DE LUZ */}
             <div className="
               absolute -left-4 -top-4
               size-32 rounded-full
               bg-violet-400/20 blur-3xl
             " />
 
-            <div className="
-              group relative aspect-[4/5]
-              overflow-hidden rounded-[30px]
-              border border-neutral-200/70
-              bg-violet-200
-              shadow-[0_15px_45px_rgba(139,92,246,0.16)]
-              dark:border-neutral-800
-              dark:bg-neutral-900
-            ">
-              <Image
-                src="/images/fotoabout.png"
-                alt="Retrato profissional de Nelson Abreu"
-                fill
-                sizes="(max-width: 1024px) 100vw, 460px"
-                className="
-                  object-cover object-center
-                  transition-transform duration-700
-                  group-hover:scale-[1.035]
-                "
-              />
+            {/* DESKTOP */}
+            <div className="about-photo-desktop relative hidden lg:block">
 
-              {/* Identificação */}
               <div className="
-                absolute bottom-5 left-5
-                flex items-center gap-2
-                rounded-full border border-white/30
-                bg-white/75 px-4 py-2.5
-                text-xs font-semibold text-neutral-900
-                shadow-sm backdrop-blur-xl
-                dark:border-neutral-700
-                dark:bg-neutral-950/70
-                dark:text-white
+                group relative aspect-[4/5]
+                overflow-hidden rounded-[30px]
+                border border-violet-200/70
+                bg-[#E9DDFB]
+                shadow-[0_15px_45px_rgba(139,92,246,0.16)]
+                dark:border-violet-400/10
+                dark:bg-[#292039]
               ">
-                <span className="size-2 rounded-full bg-violet-500" />
-                Nelson de Abreu
+                <Image
+                  src="/images/fotoabout.png"
+                  alt="Retrato profissional de Nelson Abreu"
+                  fill
+                  priority
+                  sizes="460px"
+                  className="
+                    object-cover object-center
+                    transition-transform duration-700
+                    group-hover:scale-[1.035]
+                  "
+                />
+
+                {/* IDENTIFICAÇÃO */}
+                <div className="
+                  absolute bottom-5 left-5
+                  flex items-center gap-2
+                  rounded-full border border-white/30
+                  bg-white/75 px-4 py-2.5
+                  text-xs font-semibold text-neutral-900
+                  shadow-sm backdrop-blur-xl
+                  dark:border-neutral-700
+                  dark:bg-neutral-950/70
+                  dark:text-white
+                ">
+                  <span className="size-2 rounded-full bg-violet-500" />
+                  Nelson de Abreu
+                </div>
               </div>
             </div>
 
-            {/* Elemento decorativo */}
+            {/* MOBILE */}
+            <div
+              className="
+                about-photo-mobile relative mx-auto
+                w-full max-w-[380px]
+                lg:hidden
+              "
+            >
+              <div className="
+                relative aspect-[4/5]
+                overflow-hidden rounded-[30px]
+                border border-violet-200/70
+                bg-gradient-to-b from-[#E9DDFB] to-[#DCCAF5]
+                shadow-[0_15px_45px_rgba(139,92,246,0.16)]
+                dark:border-violet-400/10
+                dark:from-[#292039]
+                dark:to-[#1D1728]
+              ">
+                <Image
+                  src="/images/front-profile.png"
+                  alt="Nelson de Abreu olhando diretamente para a frente"
+                  fill
+                  priority
+                  sizes="(max-width: 1023px) 100vw, 380px"
+                  className="
+                    object-contain object-bottom
+                    scale-[1.04]
+                    transition-transform duration-700
+                  "
+                />
+
+                {/* IDENTIFICAÇÃO */}
+                <div className="
+                  absolute bottom-5 left-1/2 z-10
+                  flex -translate-x-1/2 items-center gap-2
+                  whitespace-nowrap
+                  rounded-full border border-white/30
+                  bg-white/75 px-4 py-2.5
+                  text-xs font-semibold text-neutral-900
+                  shadow-sm backdrop-blur-xl
+                  dark:border-neutral-700
+                  dark:bg-neutral-950/70
+                  dark:text-white
+                ">
+                  <span className="size-2 rounded-full bg-violet-500" />
+                  Nelson de Abreu
+                </div>
+              </div>
+            </div>
+
+            {/* ELEMENTO DECORATIVO */}
             <div className="
               absolute -bottom-5 -right-5
               -z-10 size-32 rounded-[28px]
@@ -220,6 +311,7 @@ export default function About() {
               </h3>
             </div>
 
+            {/* APRESENTAÇÃO */}
             <div className="about-reveal mt-6 space-y-4">
               <p className="
                 text-sm leading-7
