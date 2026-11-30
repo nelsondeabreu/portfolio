@@ -238,22 +238,25 @@ export default function Hero() {
                 dark:bg-black dark:text-white
               ">
                 <ArrowUpRight
-                  size={19}
+                  size={20}
                   className="
-                    absolute transition-transform duration-500
-                    group-hover:-translate-y-10
-                  "
-                />
-
-                <ArrowUpRight
-                  size={19}
-                  className="
-                    absolute -translate-x-5 translate-y-5
+                    absolute
                     transition-transform duration-500
-                    group-hover:translate-x-0
-                    group-hover:translate-y-0
+                    group-hover:-translate-y-10
+                    group-hover:translate-x-10
                   "
                 />
+                
+                  <ArrowUpRight
+                    size={20}
+                    className="
+                      absolute
+                      -translate-x-5 translate-y-5
+                      transition-transform duration-500
+                      group-hover:translate-x-0
+                      group-hover:translate-y-0
+                      "
+                  />
               </span>
             </Link>
 
