@@ -8,7 +8,6 @@ import {
   Code2,
   Lightbulb,
   Monitor,
-  ArrowUpRight,
   Sparkles,
 } from "lucide-react"
 
