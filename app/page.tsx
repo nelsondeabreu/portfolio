@@ -3,6 +3,7 @@ import Hero from "@/components/sections/hero";
 import Portfolio from "@/components/sections/portfolio";
 import Process from "@/components/sections/process";
 import Services from "@/components/sections/services";
+import TechSkills from "@/components/sections/tech-skills";
 
 
 export default function Home() {
@@ -13,6 +14,7 @@ export default function Home() {
       <Services />
       <Process />
       <Contact />
+      <TechSkills />
     </main>
   )
 }
