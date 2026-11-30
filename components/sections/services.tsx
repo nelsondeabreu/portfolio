@@ -75,7 +75,7 @@ export default function Services() {
             -translate-x-1/2
             whitespace-nowrap
             text-[clamp(3.5rem,10vw,6.5rem)]
-            font-black uppercase leading-none
+            font-black uppercase leading-none font-berlin
             tracking-[0.12em]
             text-neutral-300/70
             dark:text-neutral-700/35

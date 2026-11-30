@@ -289,18 +289,16 @@ export default function TechSkills() {
 
           {/* Subtítulo */}
           <div className="relative z-10 flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-violet-600" />
 
-            <span
-              className="
-                text-xs font-semibold uppercase
-                tracking-[0.18em]
-                text-neutral-700
-                dark:text-neutral-300
-              "
-            >
-              / Tecnologias & Ferramentas
-            </span>
+            <h2 className="
+              relative z-10 pt-3 text-center
+              text-base font-bold uppercase
+              tracking-tight
+              sm:text-xl sm:top-3
+            ">
+              <span className="mr-1 text-lg">/</span>
+              TECNOLOGIAS & FERRAMENTAS
+            </h2>
           </div>
 
           {/* Título principal */}

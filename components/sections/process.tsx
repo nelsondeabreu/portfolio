@@ -95,7 +95,7 @@ export default function Process() {
             left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2
             whitespace-nowrap
             text-[clamp(3.5rem,10vw,6.5rem)]
-            font-black uppercase leading-none
+            font-black uppercase leading-none font-berlin
             tracking-[0.12em]
             text-neutral-400/40
             dark:text-neutral-600/25
