@@ -13,50 +13,57 @@ export default function PageTransition() {
   const pathRef = useRef<SVGPathElement>(null)
 
   const isTransitioning = useRef(false)
-  const timelineRef = useRef<gsap.core.Timeline | null>(null)
 
   useEffect(() => {
     const overlay = overlayRef.current
     const background = backgroundRef.current
     const svg = svgRef.current
     const path = pathRef.current
+    const page = document.querySelector<HTMLElement>("#page-content")
 
-    if (!overlay || !background || !svg || !path) return
+    if (!overlay || !background || !svg || !path || !page) return
 
     const pathLength = path.getTotalLength()
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches
 
-    gsap.set(overlay, { autoAlpha: 0 })
-    gsap.set(background, { opacity: 0 })
-    gsap.set(svg, { scale: 0.15, transformOrigin: "50% 50%" })
-
-    gsap.set(path, {
-      strokeDasharray: pathLength,
-      strokeDashoffset: pathLength,
-      fill: "transparent",
-    })
+    let timeline: gsap.core.Timeline | null = null
 
     const scrollToSection = (target: HTMLElement) => {
       const top =
-        target.getBoundingClientRect().top +
-        window.scrollY -
-        24
+        target.getBoundingClientRect().top + window.scrollY - 24
 
-      window.scrollTo(0, Math.max(0, top))
+      window.scrollTo({ top, behavior: "instant" })
     }
 
-    const transition = (target?: HTMLElement) => {
+    const resetOverlay = () => {
+      gsap.set(overlay, { autoAlpha: 0 })
+      gsap.set(background, { opacity: 0 })
+      gsap.set(svg, { scale: 0.15 })
+      gsap.set(path, {
+        strokeDashoffset: pathLength,
+        fill: "transparent",
+      })
+    }
+
+    const animateTransition = (target?: HTMLElement) => {
       if (isTransitioning.current) return
 
-      // Respeitar a preferência por movimento reduzido
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (reducedMotion) {
         if (target) scrollToSection(target)
+        gsap.set(page, { autoAlpha: 1 })
         return
       }
 
       isTransitioning.current = true
 
-      timelineRef.current?.kill()
+      timeline?.kill()
 
+      // Esconder o conteúdo antes de começar
+      gsap.set(page, { autoAlpha: 0 })
+
+      // Preparar o preloader
       gsap.set(overlay, { autoAlpha: 1 })
       gsap.set(background, { opacity: 0 })
       gsap.set(svg, { scale: 0.15 })
@@ -65,109 +72,109 @@ export default function PageTransition() {
         fill: "transparent",
       })
 
-      const timeline = gsap.timeline({
+      timeline = gsap.timeline({
         onComplete: () => {
-          // Só mudamos de secção quando o ecrã já está coberto
           if (target) scrollToSection(target)
 
+          // Primeiro desaparecer o preloader
           gsap.to(overlay, {
             autoAlpha: 0,
             duration: 0.45,
             ease: "power2.out",
             onComplete: () => {
-              gsap.set(background, { opacity: 0 })
-              gsap.set(svg, { scale: 0.15 })
-              gsap.set(path, {
-                strokeDashoffset: pathLength,
-                fill: "transparent",
+              // Só agora revelar o conteúdo
+              gsap.to(page, {
+                autoAlpha: 1,
+                duration: 0.55,
+                ease: "power2.out",
+                onComplete: () => {
+                  isTransitioning.current = false
+                  timeline = null
+                },
               })
-
-              isTransitioning.current = false
-              timelineRef.current = null
             },
           })
         },
       })
 
-      timelineRef.current = timeline
-
       timeline
-        // Desenhar o contorno do N
         .to(path, {
           strokeDashoffset: 0,
           duration: 0.8,
           ease: "power2.inOut",
         })
-        // Preencher o N
         .to(path, {
           fill: VIOLET,
           duration: 0.3,
           ease: "power1.in",
         })
-        // Expandir o N e preencher o ecrã
-        .to(
-          svg,
-          {
-            scale: 28,
-            duration: 0.85,
-            ease: "power3.in",
-          },
-          "-=0.05"
-        )
-        // O fundo violeta acompanha a expansão
-        .to(
-          background,
-          {
-            opacity: 1,
-            duration: 0.65,
-            ease: "power2.in",
-          },
-          "-=0.65"
-        )
+        .to(svg, {
+          scale: 28,
+          duration: 0.85,
+          ease: "power3.in",
+        }, "-=0.05")
+        .to(background, {
+          opacity: 1,
+          duration: 0.65,
+          ease: "power2.in",
+        }, "-=0.65")
     }
 
-    // Interceptar links internos que apontam para secções
     const handleClick = (event: MouseEvent) => {
-      if (event.defaultPrevented) return
-      if (event.button !== 0) return
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      if (event.defaultPrevented || event.button !== 0) return
 
-      const clickedElement = event.target
+      if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) return
 
-      if (!(clickedElement instanceof Element)) return
+      const clicked = event.target
 
-      const link = clickedElement.closest("a[href^='#']")
+      if (!(clicked instanceof Element)) return
 
-      if (!(link instanceof HTMLAnchorElement)) return
-      if (link.hasAttribute("data-no-transition")) return
+      const link = clicked.closest<HTMLAnchorElement>("a[href^='#']")
+
+      if (!link || link.hasAttribute("data-no-transition")) return
 
       const href = link.getAttribute("href")
-
       if (!href || href === "#") return
 
       const target = document.querySelector<HTMLElement>(href)
-
       if (!target) return
 
       event.preventDefault()
 
-      // Atualizar o endereço sem provocar o scroll automático
       window.history.pushState(null, "", href)
 
-      transition(target)
+      animateTransition(target)
     }
 
     document.addEventListener("click", handleClick, true)
 
-    // Animação inicial ao carregar a página
-    const initialTimer = window.setTimeout(() => {
-      transition()
-    }, 150)
+    // Estado inicial: esconder a página antes de revelar
+    if (reducedMotion) {
+      resetOverlay()
+      gsap.set(page, { autoAlpha: 1 })
+    } else {
+      gsap.set(page, { autoAlpha: 0 })
+
+      // Pequeno atraso para garantir que a página já está montada
+      const timer = window.setTimeout(() => {
+        animateTransition()
+      }, 100)
+
+      return () => {
+        window.clearTimeout(timer)
+        document.removeEventListener("click", handleClick, true)
+        timeline?.kill()
+      }
+    }
 
     return () => {
-      window.clearTimeout(initialTimer)
       document.removeEventListener("click", handleClick, true)
-      timelineRef.current?.kill()
+      timeline?.kill()
     }
   }, [])
 
@@ -175,17 +182,15 @@ export default function PageTransition() {
     <div
       ref={overlayRef}
       aria-hidden="true"
-      className="pointer-events-auto fixed inset-0 z-[9999] invisible"
+      className="pointer-events-none fixed inset-0 z-[9999] invisible"
       style={{ visibility: "hidden" }}
     >
-      {/* Fundo que completa o preenchimento do ecrã */}
       <div
         ref={backgroundRef}
         className="absolute inset-0"
         style={{ backgroundColor: VIOLET }}
       />
 
-      {/* Letra N em SVG */}
       <svg
         ref={svgRef}
         viewBox="0 0 100 100"
