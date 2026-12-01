@@ -19,102 +19,176 @@ gsap.registerPlugin(ScrollTrigger)
 export default function About() {
   const sectionRef = useRef<HTMLElement>(null)
 
-  useEffect(() => {
-    const section = sectionRef.current
 
-    if (!section) return
+useEffect(() => {
+  const section = sectionRef.current
 
-    const elements = section.querySelectorAll(
-      ".about-reveal, .about-photo-desktop, .about-photo-mobile"
-    )
+  if (!section) return
 
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches
 
-    if (prefersReducedMotion) {
-      gsap.set(elements, {
+  const elements = section.querySelectorAll(
+    ".about-reveal, .about-photo-desktop, .about-photo-mobile"
+  )
+
+  let context: gsap.Context | null = null
+  let isReady = false
+
+  // Preparar todos os elementos
+  const prepareElements = () => {
+    gsap.set(".about-photo-desktop", {
+      autoAlpha: 0,
+      x: -35,
+      scale: 0.96,
+    })
+
+    gsap.set(".about-photo-mobile", {
+      autoAlpha: 0,
+      y: 35,
+      scale: 0.92,
+      rotationY: -22,
+      transformPerspective: 1000,
+    })
+
+    gsap.set(".about-reveal", {
+      autoAlpha: 0,
+      y: 30,
+    })
+  }
+
+  // Mostrar sem animação se o utilizador preferir movimento reduzido
+  if (prefersReducedMotion) {
+    gsap.set(elements, {
+      autoAlpha: 1,
+      x: 0,
+      y: 0,
+      scale: 1,
+      rotationY: 0,
+    })
+
+    return
+  }
+
+  // Criar animações apenas depois do preloader
+  const createAnimations = () => {
+    context?.revert()
+
+    context = gsap.context(() => {
+      // FOTOGRAFIA DESKTOP
+      gsap.to(".about-photo-desktop", {
         autoAlpha: 1,
         x: 0,
+        scale: 1,
+        duration: 1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".about-photo-desktop",
+          start: "top 85%",
+          once: true,
+        },
+      })
+
+      // FOTOGRAFIA MOBILE
+      gsap.to(".about-photo-mobile", {
+        autoAlpha: 1,
         y: 0,
         scale: 1,
         rotationY: 0,
+        duration: 1.2,
+        ease: "power3.out",
+        transformPerspective: 1000,
+        scrollTrigger: {
+          trigger: ".about-photo-mobile",
+          start: "top 85%",
+          once: true,
+        },
       })
-      return
-    }
 
-    const context = gsap.context(() => {
-      // Fotografia desktop
-      gsap.fromTo(
-        ".about-photo-desktop",
-        {
-          autoAlpha: 0,
-          x: -35,
-          scale: 0.96,
+      // CONTEÚDO TEXTUAL
+      gsap.to(".about-reveal", {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.8,
+        stagger: 0.15,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".about-reveal",
+          start: "top 90%",
+          once: true,
         },
-        {
-          autoAlpha: 1,
-          x: 0,
-          scale: 1,
-          duration: 1,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 75%",
-            once: true,
-          },
-        }
-      )
-
-      // Fotografia mobile: efeito de virar para a frente
-      gsap.fromTo(
-        ".about-photo-mobile",
-        {
-          autoAlpha: 0,
-          y: 35,
-          scale: 0.92,
-          rotationY: -22,
-        },
-        {
-          autoAlpha: 1,
-          y: 0,
-          scale: 1,
-          rotationY: 0,
-          duration: 1.2,
-          ease: "power3.out",
-          transformPerspective: 1000,
-          scrollTrigger: {
-            trigger: section,
-            start: "top 75%",
-            once: true,
-          },
-        }
-      )
-
-      // Conteúdo textual
-      gsap.fromTo(
-        ".about-reveal",
-        {
-          autoAlpha: 0,
-          y: 30,
-        },
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration: 0.8,
-          stagger: 0.15,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 75%",
-            once: true,
-          },
-        }
-      )
+      })
     }, section)
 
-    return () => context.revert()
-  }, [])
+    // Atualizar as posições dos gatilhos
+    ScrollTrigger.refresh()
+  }
+
+  // Preparar antes de qualquer animação
+  prepareElements()
+
+  // Antes de entrar na secção novamente
+  const handleTransitionStart = (event: Event) => {
+    const customEvent = event as CustomEvent<{
+      targetId: string
+    }>
+
+    if (customEvent.detail?.targetId !== "about") return
+
+    context?.revert()
+    context = null
+
+    prepareElements()
+  }
+
+  // Depois de o preloader desaparecer
+  const handleTransitionComplete = (event: Event) => {
+    const customEvent = event as CustomEvent<{
+      targetId: string
+    }>
+
+    if (!isReady) {
+      isReady = true
+    }
+
+    // Criar os gatilhos depois do carregamento inicial,
+    // ou quando regressamos diretamente ao About
+    if (
+      customEvent.detail?.targetId === "home" ||
+      customEvent.detail?.targetId === "about"
+    ) {
+      requestAnimationFrame(() => {
+        createAnimations()
+      })
+    }
+  }
+
+  window.addEventListener(
+    "portfolio:transition-start",
+    handleTransitionStart
+  )
+
+  window.addEventListener(
+    "portfolio:transition-complete",
+    handleTransitionComplete
+  )
+
+  return () => {
+    context?.revert()
+
+    window.removeEventListener(
+      "portfolio:transition-start",
+      handleTransitionStart
+    )
+
+    window.removeEventListener(
+      "portfolio:transition-complete",
+      handleTransitionComplete
+    )
+  }
+}, [])
+
 
   return (
     <section
