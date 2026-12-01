@@ -24,102 +24,233 @@ export default function PageTransition() {
     if (!overlay || !background || !svg || !path || !page) return
 
     const pathLength = path.getTotalLength()
+
+    let timeline: gsap.core.Timeline | null = null
+    let initialTimer: ReturnType<typeof setTimeout> | undefined
+
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches
 
-    let timeline: gsap.core.Timeline | null = null
+    // Guardar o comportamento original do scroll
+    const root = document.documentElement
+    const originalScrollBehavior = root.style.scrollBehavior
 
-    const scrollToSection = (target: HTMLElement) => {
+    // Restaurar o scroll nativo
+    const restoreScrollBehavior = () => {
+      root.style.scrollBehavior = originalScrollBehavior
+    }
+
+    // Preparar o estado inicial do overlay
+    const resetOverlay = () => {
+      gsap.set(overlay, {
+        autoAlpha: 0,
+        pointerEvents: "none",
+      })
+
+      gsap.set(background, {
+        opacity: 0,
+      })
+
+      gsap.set(svg, {
+        scale: 0.15,
+        transformOrigin: "50% 50%",
+      })
+
+      gsap.set(path, {
+        strokeDasharray: pathLength,
+        strokeDashoffset: pathLength,
+        fill: "transparent",
+      })
+    }
+
+    // Calcular a posição da secção de destino
+    const getTargetScroll = (target: HTMLElement) => {
       const top =
         target.getBoundingClientRect().top + window.scrollY - 24
 
-      window.scrollTo({ top, behavior: "instant" })
+      return Math.max(0, top)
     }
 
-    const resetOverlay = () => {
-      gsap.set(overlay, { autoAlpha: 0 })
-      gsap.set(background, { opacity: 0 })
-      gsap.set(svg, { scale: 0.15 })
-      gsap.set(path, {
-        strokeDashoffset: pathLength,
-        fill: "transparent",
+    // Scroll instantâneo para movimento reduzido
+    const scrollToSection = (target: HTMLElement) => {
+      root.style.scrollBehavior = "auto"
+
+      window.scrollTo({
+        top: getTargetScroll(target),
+        behavior: "instant",
       })
     }
 
+    // Revelar o conteúdo depois do preloader
+    const revealPage = (targetId: string) => {
+      gsap.to(page, {
+        autoAlpha: 1,
+        duration: 0.55,
+        ease: "power2.out",
+
+        onComplete: () => {
+          window.dispatchEvent(
+            new CustomEvent("portfolio:transition-complete", {
+              detail: { targetId },
+            })
+          )
+
+          restoreScrollBehavior()
+
+          isTransitioning.current = false
+          timeline = null
+        },
+      })
+    }
+
+    // Executar a transição
     const animateTransition = (target?: HTMLElement) => {
       if (isTransitioning.current) return
 
+      isTransitioning.current = true
+
+      const targetId = target?.id ?? "home"
+
+      // Avisar a secção de destino
+      window.dispatchEvent(
+        new CustomEvent("portfolio:transition-start", {
+          detail: { targetId },
+        })
+      )
+
+      // Movimento reduzido
       if (reducedMotion) {
         if (target) scrollToSection(target)
-        gsap.set(page, { autoAlpha: 1 })
+
+        gsap.set(page, {
+          autoAlpha: 1,
+        })
+
+        window.dispatchEvent(
+          new CustomEvent("portfolio:transition-complete", {
+            detail: { targetId },
+          })
+        )
+
+        isTransitioning.current = false
+
         return
       }
 
-      isTransitioning.current = true
-
       timeline?.kill()
 
-      // Esconder o conteúdo antes de começar
-      gsap.set(page, { autoAlpha: 0 })
+      // Desativar o scroll nativo durante a animação
+      root.style.scrollBehavior = "auto"
 
-      // Preparar o preloader
-      gsap.set(overlay, { autoAlpha: 1 })
-      gsap.set(background, { opacity: 0 })
-      gsap.set(svg, { scale: 0.15 })
+      // Guardar a posição atual e o destino
+      const scrollState = {
+        y: window.scrollY,
+      }
+
+      const targetScroll = target
+        ? getTargetScroll(target)
+        : window.scrollY
+
+      // Esconder o conteúdo
+      gsap.set(page, {
+        autoAlpha: 0,
+      })
+
+      // Mostrar o overlay
+      gsap.set(overlay, {
+        autoAlpha: 1,
+        pointerEvents: "auto",
+      })
+
+      // Preparar o fundo
+      gsap.set(background, {
+        opacity: 0,
+      })
+
+      // Preparar o N
+      gsap.set(svg, {
+        scale: 0.15,
+        transformOrigin: "50% 50%",
+      })
+
       gsap.set(path, {
+        strokeDasharray: pathLength,
         strokeDashoffset: pathLength,
         fill: "transparent",
       })
 
+      // Timeline principal
       timeline = gsap.timeline({
         onComplete: () => {
-          if (target) scrollToSection(target)
+          // Garantir que o overlay desapareceu
+          resetOverlay()
 
-          // Primeiro desaparecer o preloader
-          gsap.to(overlay, {
-            autoAlpha: 0,
-            duration: 0.45,
-            ease: "power2.out",
-            onComplete: () => {
-              // Só agora revelar o conteúdo
-              gsap.to(page, {
-                autoAlpha: 1,
-                duration: 0.55,
-                ease: "power2.out",
-                onComplete: () => {
-                  isTransitioning.current = false
-                  timeline = null
-                },
-              })
-            },
-          })
+          // Revelar a secção de destino
+          revealPage(targetId)
         },
       })
 
       timeline
+
+        // 1. Desenhar o N
         .to(path, {
           strokeDashoffset: 0,
           duration: 0.8,
           ease: "power2.inOut",
         })
+
+        // 2. Preencher o N
         .to(path, {
           fill: VIOLET,
           duration: 0.3,
           ease: "power1.in",
         })
-        .to(svg, {
-          scale: 28,
-          duration: 0.85,
-          ease: "power3.in",
-        }, "-=0.05")
-        .to(background, {
-          opacity: 1,
-          duration: 0.65,
-          ease: "power2.in",
-        }, "-=0.65")
+
+        // 3. Expandir o N
+        .to(
+          svg,
+          {
+            scale: 28,
+            duration: 0.85,
+            ease: "power3.in",
+          },
+          "-=0.05"
+        )
+
+        // 4. Cobrir o ecrã com violeta
+        .to(
+          background,
+          {
+            opacity: 1,
+            duration: 0.65,
+            ease: "power2.in",
+          },
+          "-=0.65"
+        )
+
+      // 5. Deslocar suavemente até à secção
+      if (target) {
+        timeline.to(scrollState, {
+          y: targetScroll,
+          duration: 1.1,
+          ease: "power2.inOut",
+
+          onUpdate: () => {
+            window.scrollTo(0, scrollState.y)
+          },
+        })
+      }
+
+      // 6. Desaparecer o preloader
+      timeline.to(overlay, {
+        autoAlpha: 0,
+        duration: 0.5,
+        ease: "power2.out",
+      })
     }
 
+    // Interceptar navegação entre secções
     const handleClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0) return
 
@@ -128,53 +259,84 @@ export default function PageTransition() {
         event.ctrlKey ||
         event.shiftKey ||
         event.altKey
-      ) return
+      ) {
+        return
+      }
 
       const clicked = event.target
 
       if (!(clicked instanceof Element)) return
 
-      const link = clicked.closest<HTMLAnchorElement>("a[href^='#']")
+      const link = clicked.closest<HTMLAnchorElement>(
+        "a[href^='#']"
+      )
 
       if (!link || link.hasAttribute("data-no-transition")) return
 
       const href = link.getAttribute("href")
+
       if (!href || href === "#") return
 
-      const target = document.querySelector<HTMLElement>(href)
+      let target: HTMLElement | null = null
+
+      try {
+        target = document.getElementById(
+          decodeURIComponent(href.slice(1))
+        )
+      } catch {
+        return
+      }
+
       if (!target) return
 
       event.preventDefault()
 
-      window.history.pushState(null, "", href)
+      if (isTransitioning.current) return
+
+      // Atualizar o endereço sem provocar scroll automático
+      if (window.location.hash !== href) {
+        window.history.pushState(null, "", href)
+      }
 
       animateTransition(target)
     }
 
+    // Inicialização
+    resetOverlay()
+
     document.addEventListener("click", handleClick, true)
 
-    // Estado inicial: esconder a página antes de revelar
     if (reducedMotion) {
-      resetOverlay()
-      gsap.set(page, { autoAlpha: 1 })
-    } else {
-      gsap.set(page, { autoAlpha: 0 })
+      gsap.set(page, {
+        autoAlpha: 1,
+      })
 
-      // Pequeno atraso para garantir que a página já está montada
-      const timer = window.setTimeout(() => {
+      window.dispatchEvent(
+        new CustomEvent("portfolio:transition-complete", {
+          detail: { targetId: "home" },
+        })
+      )
+    } else {
+      // Esconder o conteúdo antes do preloader
+      gsap.set(page, {
+        autoAlpha: 0,
+      })
+
+      initialTimer = setTimeout(() => {
         animateTransition()
       }, 100)
-
-      return () => {
-        window.clearTimeout(timer)
-        document.removeEventListener("click", handleClick, true)
-        timeline?.kill()
-      }
     }
 
     return () => {
+      if (initialTimer) {
+        clearTimeout(initialTimer)
+      }
+
       document.removeEventListener("click", handleClick, true)
+
       timeline?.kill()
+
+      restoreScrollBehavior()
     }
   }, [])
 
@@ -182,15 +344,22 @@ export default function PageTransition() {
     <div
       ref={overlayRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[9999] invisible"
-      style={{ visibility: "hidden" }}
+      className="pointer-events-none fixed inset-0 z-[9999]"
+      style={{
+        visibility: "hidden",
+        opacity: 0,
+      }}
     >
+      {/* FUNDO VIOLETA */}
       <div
         ref={backgroundRef}
         className="absolute inset-0"
-        style={{ backgroundColor: VIOLET }}
+        style={{
+          backgroundColor: VIOLET,
+        }}
       />
 
+      {/* LETRA N */}
       <svg
         ref={svgRef}
         viewBox="0 0 100 100"

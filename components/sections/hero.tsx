@@ -17,58 +17,135 @@ import Header from "@/components/layout/header"
 export default function Hero() {
   const containerRef = useRef(null)
 
-  useGSAP(
-    () => {
-      const tl = gsap.timeline({
-        defaults: { ease: "power3.out" },
+
+useGSAP(
+  () => {
+    const elements = [
+      ".hero-header",
+      ".hero-greeting",
+      ".hero-name",
+      ".hero-visual",
+      ".hero-info",
+      ".hero-socials",
+    ]
+
+    // Preparar o estado inicial
+    const prepareHero = () => {
+      gsap.set(".hero-header, .hero-greeting, .hero-name, .hero-info, .hero-socials", {
+        autoAlpha: 0,
+        y: 0,
       })
 
-      tl.from(".hero-header", {
-        y: -20,
-        opacity: 0,
-        duration: 0.7,
+      gsap.set(".hero-visual", {
+        autoAlpha: 0,
+        scale: 0.9,
+        transformOrigin: "50% 100%",
       })
-        .from(
+    }
+
+    // Preparar o Hero antes de o preloader começar
+    prepareHero()
+
+    let heroTimeline: gsap.core.Timeline | null = null
+
+    const handleTransitionStart = (event: Event) => {
+      const customEvent = event as CustomEvent<{
+        targetId: string
+      }>
+
+      if (customEvent.detail?.targetId !== "home") return
+
+      heroTimeline?.kill()
+      prepareHero()
+    }
+
+    const handleTransitionComplete = (event: Event) => {
+      const customEvent = event as CustomEvent<{
+        targetId: string
+      }>
+
+      if (customEvent.detail?.targetId !== "home") return
+
+      heroTimeline?.kill()
+
+      heroTimeline = gsap.timeline({
+        defaults: {
+          ease: "power3.out",
+        },
+      })
+
+      heroTimeline
+        .fromTo(
+          ".hero-header",
+          { y: -20, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 0.7 }
+        )
+        .fromTo(
           ".hero-greeting",
-          {
-            y: 15,
-            opacity: 0,
-            duration: 0.6,
-          },
+          { y: 15, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 0.6 },
           "-=0.35"
         )
-        .from(
+        .fromTo(
           ".hero-name",
-          {
-            y: 25,
-            opacity: 0,
-            duration: 0.8,
-          },
+          { y: 25, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 0.8 },
           "-=0.3"
         )
-        .from(
+        .fromTo(
           ".hero-visual",
           {
             scale: 0.9,
-            opacity: 0,
-            duration: 1.1,
+            autoAlpha: 0,
             transformOrigin: "50% 100%",
+          },
+          {
+            scale: 1,
+            autoAlpha: 1,
+            duration: 1.1,
           },
           "-=0.4"
         )
-        .from(
+        .fromTo(
           ".hero-info, .hero-socials",
+          { y: 20, autoAlpha: 0 },
           {
-            y: 20,
-            opacity: 0,
+            y: 0,
+            autoAlpha: 1,
             duration: 0.7,
             stagger: 0.12,
           },
           "-=0.55"
         )
-    },
-    { scope: containerRef }
-  )
+    }
+
+    window.addEventListener(
+      "portfolio:transition-start",
+      handleTransitionStart
+    )
+
+    window.addEventListener(
+      "portfolio:transition-complete",
+      handleTransitionComplete
+    )
+
+    return () => {
+      heroTimeline?.kill()
+
+      window.removeEventListener(
+        "portfolio:transition-start",
+        handleTransitionStart
+      )
+
+      window.removeEventListener(
+        "portfolio:transition-complete",
+        handleTransitionComplete
+      )
+    }
+  },
+  { scope: containerRef }
+)
+
 
   const getGreeting = () => {
     const hour = new Date().getHours()
