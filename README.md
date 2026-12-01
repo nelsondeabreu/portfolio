@@ -151,13 +151,14 @@ O processo de publicação pode ser realizado através da importação do reposi
 
 ## 👨‍💻 Autor
 
-**Nelson Abreu**
+**Nelson de Abreu**
 
 Desenvolvedor Frontend com interesse na criação de aplicações web, soluções digitais e experiências de utilizador intuitivas.
 
 - GitHub: (https://github.com/nelsondeabreu)
 - LinkedIn: (https://www.linkedin.com/in/nelson-abreu-418380288/)
 - Instagram: [@_abreu_25](https://www.instagram.com/_abreu_25/)
+- Whatsapp: [Nelson de Abreu](+244 940 713 240)
 
 ---
 
