@@ -383,7 +383,7 @@ useEffect(() => {
                 dark:text-white
                 sm:text-3xl lg:text-4xl
               ">
-                Desenvolvedor frontend, curioso por natureza e apaixonado por tecnologia.
+                Desenvolvedor FullStack, curioso por natureza e apaixonado por tecnologia.
               </h3>
             </div>
 
